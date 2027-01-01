@@ -1,0 +1,1851 @@
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  Gamepad2,
+  Cpu,
+  Code2,
+  Sparkles,
+  ShieldCheck,
+  Users,
+  Terminal,
+  Play,
+  Copy,
+  Check,
+  Globe,
+  Menu,
+  X,
+  Phone,
+  MessageCircle,
+  Zap,
+  Layers,
+  Box,
+  Smartphone,
+  Bug,
+  Wand2,
+  Volume2,
+  Palette,
+  ArrowRight,
+  ChevronRight,
+  ExternalLink,
+  Rocket,
+  Lock,
+  Activity,
+  Radio
+} from 'lucide-react';
+
+// --- BILINGUAL CONTENT DICTIONARY (EN / SI) ---
+const CONTENT = {
+  en: {
+    brand: 'LANKA GAME STUDIO',
+    poweredBy: 'Powered by EthicalExploit',
+    nav: {
+      home: 'Home',
+      snon: 'SNon VBD',
+      dev: '2D & 3D',
+      ai: 'AI Tools',
+      features: 'Features',
+      join: 'Join Team',
+      contact: 'Contact'
+    },
+    hero: {
+      badge: 'NEXT-GEN SRI LANKAN GAME DEVELOPMENT ECOSYSTEM',
+      titleLine1: 'LANKA GAME STUDIO',
+      titleLine2: 'CYBER ENGINE v2.7',
+      typingLines: [
+        'Compiling SNon VBD Game Logic at 120 FPS...',
+        'EthicalExploit Anti-Cheat Shield: ONLINE',
+        'AI Procedural Worlds & NPCs: READY',
+        'ශ්‍රී ලංකාවේ නවීනතම ක්‍රීඩා නිර්මාණ පද්ධතිය'
+      ],
+      subtitle:
+        'From our custom SNon VBD programming language to AI-powered 2D & 3D pipelines and EthicalExploit security — we empower Sri Lankan and global creators to build world-class games.',
+      ctaPrimary: 'Explore SNon VBD',
+      ctaSecondary: 'Join Our Team',
+      ctaWhatsapp: 'WhatsApp Us'
+    },
+    stats: [
+      { label: 'Game Engines', value: '2D & 3D' },
+      { label: 'Custom Language', value: 'SNon VBD' },
+      { label: 'AI Pipelines', value: '12+ Tools' },
+      { label: 'Active Creators', value: '500+' }
+    ],
+    snon: {
+      badge: 'CUSTOM PROGRAMMING LANGUAGE',
+      title: 'SNon VBD Language',
+      subtitle:
+        'Designed specifically for fast, expressive, and secure game logic. Learn in minutes with English and Sinhala community documentation.',
+      runBtn: 'Run Simulation',
+      runningBtn: 'Compiling...',
+      copyBtn: 'Copy Code',
+      copiedBtn: 'Copied!',
+      consoleTitle: 'SNon VBD Runtime Console',
+      features: [
+        {
+          title: 'Ultra-Simple Syntax',
+          desc: 'Human-readable game commands reduce boilerplate by up to 60% compared to traditional engines.'
+        },
+        {
+          title: 'Game-Ready Logic',
+          desc: 'Built-in primitives for sprites, physics, collision events, timers, and state machines.'
+        },
+        {
+          title: 'Fast Compilation',
+          desc: 'Optimized bytecode compiler targets Android, PC, and WebGL with zero lag.'
+        },
+        {
+          title: 'Bilingual Docs',
+          desc: 'Official tutorials, API guides, and starter kits available in both English and Sinhala.'
+        }
+      ]
+    },
+    dev: {
+      badge: 'ENGINE CAPABILITIES',
+      title: '2D & 3D Game Development',
+      subtitle:
+        'Switch between our high-speed 2D pipeline and cinematic 3D engine architecture tailored for mobile and desktop.',
+      tab2d: '2D Game Development',
+      tab3d: '3D Game Development'
+    },
+    ai: {
+      badge: 'NEXT-GEN WORKFLOW',
+      title: 'AI-Powered Development Tools',
+      subtitle:
+        'Accelerate production with EthicalExploit AI assistants designed for NPCs, level design, security auditing, and visual assets.',
+      tryBtn: 'Test Interactive Demo',
+      modalTitle: 'AI Tool Live Simulation'
+    },
+    features: {
+      badge: 'STUDIO PLATFORM',
+      title: 'Core Game Development Features',
+      subtitle: 'Everything modern studios need to ship secure, high-FPS games across every platform.'
+    },
+    join: {
+      badge: 'CAREERS & COMMUNITY',
+      title: 'Join Our Development Team',
+      subtitle:
+        'Passionate about gaming, coding, 3D art, or AI? Apply below and connect directly with Lanka Game Studio.',
+      formTitle: 'Developer Application Form',
+      nameLabel: 'Full Name',
+      namePlaceholder: 'e.g. Kasun Perera',
+      contactLabel: 'Email or Phone Number',
+      contactPlaceholder: 'e.g. 0723344343 or name@email.com',
+      roleLabel: 'Select Role',
+      expLabel: 'Experience Level',
+      msgLabel: 'Message / Portfolio Link',
+      msgPlaceholder: 'Tell us about your skills, projects, or GitHub/Behance link...',
+      submitBtn: 'Submit Application',
+      whatsappSendBtn: 'Send via WhatsApp',
+      successTitle: 'Application Received!',
+      successMsg:
+        'Thank you for applying to Lanka Game Studio. Our team will review your profile shortly. You can also send it instantly via WhatsApp.'
+    },
+    contact: {
+      title: 'Ready to Build Your Dream Game?',
+      subtitle: 'Chat with our core team directly on WhatsApp or call us anytime.',
+      copyNum: 'Copy Number',
+      copiedNum: 'Number Copied!',
+      whatsappBtn: 'Chat on WhatsApp (0723344343)'
+    }
+  },
+  si: {
+    brand: 'LANKA GAME STUDIO',
+    poweredBy: 'Powered by EthicalExploit',
+    nav: {
+      home: 'මුල් පිටුව',
+      snon: 'SNon VBD',
+      dev: '2D & 3D',
+      ai: 'AI මෙවලම්',
+      features: 'විශේෂාංග',
+      join: 'එක්වන්න',
+      contact: 'සම්බන්ධ වන්න'
+    },
+    hero: {
+      badge: 'ශ්‍රී ලංකාවේ නවීනතම ක්‍රීඩා නිර්මාණ පද්ධතිය',
+      titleLine1: 'LANKA GAME STUDIO',
+      titleLine2: 'CYBER ENGINE v2.7',
+      typingLines: [
+        'SNon VBD ක්‍රීඩා එන්ජිම 120 FPS වේගයෙන් ක්‍රියාත්මකයි...',
+        'EthicalExploit ආරක්ෂක පද්ධතිය: සක්‍රීයයි',
+        'AI-බලගැන්වූ 2D & 3D නිර්මාණ මෙවලම් සූදානම්...',
+        'Build the Future of Interactive Gaming'
+      ],
+      subtitle:
+        'අපගේම SNon VBD පරිගණක භාෂාව, AI-බලගැන්වූ 2D සහ 3D මෙවලම් සහ EthicalExploit ආරක්ෂක තාක්ෂණය සමඟ ලෝක මට්ටමේ පරිගණක සහ ජංගම ක්‍රීඩා නිර්මාණය කරන්න.',
+      ctaPrimary: 'SNon VBD ගවේෂණය කරන්න',
+      ctaSecondary: 'කණ්ඩායමට එක්වන්න',
+      ctaWhatsapp: 'WhatsApp සම්බන්ධතා'
+    },
+    stats: [
+      { label: 'ක්‍රීඩා එන්ජින්', value: '2D & 3D' },
+      { label: 'විශේෂ භාෂාව', value: 'SNon VBD' },
+      { label: 'AI මෙවලම්', value: '12+ Tools' },
+      { label: 'නිර්මාණකරුවන්', value: '500+' }
+    ],
+    snon: {
+      badge: 'විශේෂ පරිගණක භාෂාව',
+      title: 'SNon VBD භාෂාව',
+      subtitle:
+        'වේගවත්, පහසු සහ ආරක්ෂිත ක්‍රීඩා නිර්මාණය සඳහාම නිපදවන ලද භාෂාවකි. සිංහල සහ ඉංග්‍රීසි මාර්ගෝපදේශ සමඟ ඉතා ඉක්මනින් ඉගෙන ගන්න.',
+      runBtn: 'ක්‍රියාත්මක කරන්න',
+      runningBtn: 'Compile වෙමින්...',
+      copyBtn: 'කේතය පිටපත් කරන්න',
+      copiedBtn: 'පිටපත් විය!',
+      consoleTitle: 'SNon VBD ක්‍රියාකාරී කොන්සෝලය',
+      features: [
+        {
+          title: 'ඉතා සරල කේතනය',
+          desc: 'සාම්ප්‍රදායික භාෂාවන්ට වඩා 60% කින් අඩු කේත ප්‍රමාණයකින් ක්‍රීඩා නිර්මාණය කළ හැක.'
+        },
+        {
+          title: 'ක්‍රීඩා සඳහාම සැකසූ තාක්ෂණය',
+          desc: 'Sprites, Physics, Collisions සහ Timers සඳහා පෙර-සැකසූ පහසු විධාන.'
+        },
+        {
+          title: 'වේගවත් Compilation',
+          desc: 'Android, PC සහ WebGL සඳහා කිසිදු ප්‍රමාදයකින් තොරව වේගවත් ක්‍රියාකාරිත්වය.'
+        },
+        {
+          title: 'සිංහල & ඉංග්‍රීසි මාර්ගෝපදේශ',
+          desc: 'සියලුම උපදෙස්, උදාහරණ සහ API විස්තර සිංහලෙන් සහ ඉංග්‍රීසියෙන් ලබාගත හැක.'
+        }
+      ]
+    },
+    dev: {
+      badge: 'එන්ජින් හැකියාවන්',
+      title: '2D සහ 3D ක්‍රීඩා නිර්මාණය',
+      subtitle:
+        'ජංගම දුරකථන සහ පරිගණක සඳහා උසස් තත්ත්වයේ 2D සහ 3D ක්‍රීඩා නිර්මාණ තාක්ෂණයන්.',
+      tab2d: '2D ක්‍රීඩා නිර්මාණය',
+      tab3d: '3D ක්‍රීඩා නිර්මාණය'
+    },
+    ai: {
+      badge: 'නවීනතම AI තාක්ෂණය',
+      title: 'AI-බලගැන්වූ නිර්මාණ මෙවලම්',
+      subtitle:
+        'NPC සංවාද, මට්ටම් නිර්මාණය, EthicalExploit ආරක්ෂක පරීක්ෂාව සහ දෘශ්‍ය නිර්මාණ AI මඟින් පහසු කරගන්න.',
+      tryBtn: 'සජීවීව අත්හදා බලන්න',
+      modalTitle: 'AI මෙවලම් සජීවී පෙරදසුන'
+    },
+    features: {
+      badge: 'ස්ටුඩියෝ වේදිකාව',
+      title: 'ප්‍රධාන ක්‍රීඩා නිර්මාණ විශේෂාංග',
+      subtitle: 'ආරක්ෂිත සහ වේගවත් ක්‍රීඩා නිර්මාණය කිරීමට අවශ්‍ය සියලුම නවීන පහසුකම්.'
+    },
+    join: {
+      badge: 'වෘත්තීය අවස්ථා',
+      title: 'අපගේ කණ්ඩායමට එක්වන්න',
+      subtitle:
+        'ක්‍රීඩා නිර්මාණය, කේතනය, 3D කලාව හෝ AI ගැන උනන්දුවක් දක්වනවාද? අදම අප හා එක්වන්න.',
+      formTitle: 'සංවර්ධක අයදුම්පත',
+      nameLabel: 'සම්පූර්ණ නම',
+      namePlaceholder: 'උදා: කසුන් පෙරේරා',
+      contactLabel: 'ඊමේල් හෝ දුරකථන අංකය',
+      contactPlaceholder: 'උදා: 0723344343 හෝ name@email.com',
+      roleLabel: 'තනතුර තෝරන්න',
+      expLabel: 'පළපුරුද්ද',
+      msgLabel: 'පණිවිඩය / Portfolio සබැඳිය',
+      msgPlaceholder: 'ඔබේ දක්ෂතා හෝ නිර්මාණ ගැන කෙටියෙන් සඳහන් කරන්න...',
+      submitBtn: 'අයදුම්පත යොමු කරන්න',
+      whatsappSendBtn: 'WhatsApp හරහා යවන්න',
+      successTitle: 'අයදුම්පත ලැබුණා!',
+      successMsg:
+        'Lanka Game Studio වෙත අයදුම් කිරීම ගැන ස්තුතියි. අපගේ කණ්ඩායම ඉක්මනින් ඔබව සම්බන්ධ කරගනු ඇත.'
+    },
+    contact: {
+      title: 'ඔබේ සිහින ක්‍රීඩාව නිර්මාණය කිරීමට සූදානම්ද?',
+      subtitle: 'WhatsApp හරහා අපගේ කණ්ඩායම සමඟ සෘජුවම කතා කරන්න.',
+      copyNum: 'අංකය පිටපත් කරන්න',
+      copiedNum: 'අංකය පිටපත් විය!',
+      whatsappBtn: 'WhatsApp හරහා කතා කරන්න (0723344343)'
+    }
+  }
+};
+
+// --- SNon VBD SAMPLE SNIPPETS ---
+const SNON_SNIPPETS = {
+  movement: {
+    label: 'Player Movement',
+    code: `// SNon VBD v2.7 - Smooth Cyber Controller
+entity Hero = spawn("cyber_ninja.spr", x: 120, y: 340)
+physics.enable(Hero, gravity: 9.8, bounce: 0.1)
+
+on frameUpdate(delta):
+    if input.hold("RIGHT") -> Hero.moveX(280 * delta)
+    if input.hold("LEFT")  -> Hero.moveX(-280 * delta)
+    if input.press("JUMP") && Hero.onGround:
+        Hero.impulseY(-520)
+        fx.emit("neon_spark", Hero.pos, color: #00f0ff)
+        audio.play("jump_synth.wav")
+end`,
+    logs: [
+      '[00:00.01] SNon VBD Compiler v2.7 initialized...',
+      '[00:00.04] Loaded sprite asset: cyber_ninja.spr (256x256)',
+      '[00:00.07] Physics body attached (gravity: 9.8, friction: 0.45)',
+      '[00:00.12] Input listeners bound: LEFT, RIGHT, JUMP',
+      '[00:00.18] Simulation OK — Running at 120 FPS (0 errors).'
+    ]
+  },
+  ai: {
+    label: 'AI Enemy',
+    code: `// SNon VBD v2.7 - Smart Stealth Drone AI
+agent Drone = spawn("sentinel_ai.glb", pos: [0, 12, -8])
+Drone.visionRange = 18.0
+Drone.patrolPath = [[0, 12, -8], [15, 12, -8], [15, 12, 10]]
+
+on sensorDetect(target):
+    if target.tag == "PLAYER" && EthicalExploit.verify(target):
+        Drone.setState("PURSUE")
+        Drone.lockLaser(target.pos, color: #ff003c)
+        broadcast("ALERT_SQUAD", target.lastKnownPos)
+    else:
+        Drone.resumePatrol()
+end`,
+    logs: [
+      '[00:00.01] Compiling AI Behavior Tree for sentinel_ai.glb...',
+      '[00:00.05] EthicalExploit integrity guard enabled.',
+      '[00:00.09] Patrol waypoints validated (3 nodes).',
+      '[00:00.14] Vision cone raycaster active (range: 18.0m).',
+      '[00:00.21] AI Agent deployed successfully.'
+    ]
+  },
+  loot: {
+    label: 'Spawn Loot',
+    code: `// SNon VBD v2.7 - Dynamic Loot & Particle Drop
+table CyberLoot = [
+    { item: "Plasma Blade", rarity: "LEGENDARY", chance: 0.08 },
+    { item: "Shield Cell",  rarity: "RARE",      chance: 0.32 },
+    { item: "Nano Coins",   rarity: "COMMON",    chance: 0.60 }
+]
+
+on enemyDefeated(enemy):
+    loot = random.weightedPick(CyberLoot)
+    drop = spawnItem(loot.item, enemy.pos)
+    fx.glow(drop, color: #00f0ff, pulse: true)
+    ui.toast("Loot Dropped: " + loot.item)
+end`,
+    logs: [
+      '[00:00.01] Parsing loot probability table (sum = 1.00)...',
+      '[00:00.04] Rolling RNG seed: 0x8F4A2C...',
+      '[00:00.06] Event triggered: enemyDefeated("Mech_V2")',
+      '[00:00.11] Dropped: Plasma Blade [LEGENDARY] with neon_glow FX',
+      '[00:00.15] UI Toast pushed to active viewport.'
+    ]
+  }
+};
+
+// --- 2D & 3D DATA ---
+const DEV_DATA = {
+  '2d': [
+    {
+      title: 'High-Speed Sprite Physics',
+      desc: 'Built-in 2D rigidbody, ragdoll, and polygon collision solver tuned for 60–120 FPS mobile gameplay.',
+      tag: 'PHYSICS'
+    },
+    {
+      title: 'Smart Tilemap Studio',
+      desc: 'Auto-tiling, parallax backgrounds, and procedural cave/city generators with one-click collision layers.',
+      tag: 'LEVELS'
+    },
+    {
+      title: '2D Dynamic Neon Lighting',
+      desc: 'Normal-mapped sprites, real-time soft shadows, bloom shaders, and particle glow effects.',
+      tag: 'SHADERS'
+    },
+    {
+      title: 'Skeletal & Spine Animation',
+      desc: 'Smooth bone-based rigging, inverse kinematics, and state blending for responsive characters.',
+      tag: 'ANIMATION'
+    }
+  ],
+  '3d': [
+    {
+      title: 'PBR Materials & Shaders',
+      desc: 'Physically-based rendering with metallic, roughness, emissive neon maps, and custom node shaders.',
+      tag: 'GRAPHICS'
+    },
+    {
+      title: 'Real-Time Lighting & Shadows',
+      desc: 'Volumetric fog, global illumination probes, and crisp dynamic shadows optimized for PC & Mobile.',
+      tag: 'LIGHTING'
+    },
+    {
+      title: '3D Rigging & Motion Blending',
+      desc: 'Import GLB/FBX characters effortlessly with automated retargeting and physics-driven cloth/hair.',
+      tag: 'RIGGING'
+    },
+    {
+      title: 'Cross-Platform 3D Export',
+      desc: 'Deploy a single project simultaneously to Android APK/AAB, Windows PC, and WebGL browsers.',
+      tag: 'EXPORT'
+    }
+  ]
+};
+
+// --- AI TOOLS DATA ---
+const AI_TOOLS = [
+  {
+    id: 'npc',
+    icon: MessageCircle,
+    title: 'AI NPC Dialogue Generator',
+    desc: 'Generate branching RPG quests, dynamic character personalities, and bilingual English/Sinhala dialogues instantly.',
+    accent: 'cyan',
+    samplePrompt: 'Create a cyberpunk street vendor NPC greeting in Colombo 2099.',
+    sampleOutput:
+      'NPC [Kavi]: "Ayubowan, runner! Need encrypted plasma cells or a clean firmware patch? Keep your scanner low — EthicalExploit drones are sweeping Galle Road tonight."\n[Choice 1]: "Show me the plasma mods."\n[Choice 2]: "What happened to the drone grid?"'
+  },
+  {
+    id: 'level',
+    icon: Box,
+    title: 'Procedural Level Builder',
+    desc: 'Describe a biome or arena and let our AI generate balanced layouts, spawn points, loot crates, and navigation meshes.',
+    accent: 'red',
+    samplePrompt: 'Generate a 2D neon rooftop arena with 3 vertical tiers.',
+    sampleOutput:
+      'Level Grid: 64x32 tiles generated.\n• Tier 1: Street-level cover barriers & med-packs.\n• Tier 2: Jump-pads connecting twin holographic billboards.\n• Tier 3: Sniper perch + Legendary Loot Vault.\n• NavMesh status: Verified (0 unreachable nodes).'
+  },
+  {
+    id: 'security',
+    icon: ShieldCheck,
+    title: 'EthicalExploit Bug & Security AI',
+    desc: 'Automated static analysis detects memory leaks, speed-hack vectors, and packet tampering before release.',
+    accent: 'red',
+    samplePrompt: 'Scan SNon VBD multiplayer inventory sync script.',
+    sampleOutput:
+      '[SCAN COMPLETE] — 2 Warnings Found:\n1. [MEDIUM] Client-side coin value accepted without server signature.\n   → Fix: Wrap transaction in EthicalExploit.signPacket().\n2. [LOW] Unbounded particle loop detected in enemyDefeated().\n   → Fix: Cap max emitter pool to 120 instances.'
+  },
+  {
+    id: 'assets',
+    icon: Palette,
+    title: 'Auto-Texture & Asset Synthesizer',
+    desc: 'Create seamless PBR textures, cyber-sci-fi icons, UI panels, and ambient sound effects from text prompts.',
+    accent: 'cyan',
+    samplePrompt: 'Synthesize seamless wet asphalt texture with neon red reflections.',
+    sampleOutput:
+      'Asset Package Ready: asphalt_cyber_01\n• Diffuse Map: 2048x2048 PNG\n• Normal Map: Tangent-space verified\n• Roughness Map: Rain puddle mask applied\n• Emissive Reflection: #ff003c / #00f0ff glow profile'
+  }
+];
+
+// --- STUDIO FEATURES ---
+const STUDIO_FEATURES = [
+  {
+    icon: Globe,
+    title: 'Multiplayer Networking',
+    desc: 'Low-latency WebSocket & UDP relay servers ready for co-op and competitive PvP.'
+  },
+  {
+    icon: Smartphone,
+    title: 'Cross-Platform Export',
+    desc: 'One codebase to build for Android, Windows PC, Linux, and instant WebGL.'
+  },
+  {
+    icon: Lock,
+    title: 'EthicalExploit Anti-Cheat',
+    desc: 'Encrypted game packets, memory tamper protection, and server-side validation.'
+  },
+  {
+    icon: Wand2,
+    title: 'Real-Time Shader Editor',
+    desc: 'Live preview neon bloom, dissolve, hologram, and water distortion effects.'
+  },
+  {
+    icon: Cpu,
+    title: 'Performance Profiler',
+    desc: 'Real-time FPS, GPU draw call, and RAM diagnostics directly inside the viewport.'
+  },
+  {
+    icon: Rocket,
+    title: 'Lanka Asset Store',
+    desc: 'Share and download Sri Lankan-themed 3D models, audio packs, and SNon VBD plugins.'
+  }
+];
+
+// --- TEAM ROLES ---
+const TEAM_ROLES = [
+  {
+    title: 'Game Programmer',
+    stack: 'SNon VBD / C# / JS',
+    desc: 'Build core gameplay loops, physics systems, and multiplayer sync.',
+    icon: Code2
+  },
+  {
+    title: '2D / 3D Artist',
+    stack: 'Blender / Spine / Shaders',
+    desc: 'Craft futuristic environments, stylized characters, and neon VFX.',
+    icon: Palette
+  },
+  {
+    title: 'AI Engineer',
+    stack: 'NPC AI / Procedural Gen',
+    desc: 'Train smart game agents and optimize our automated studio tools.',
+    icon: Sparkles
+  },
+  {
+    title: 'Sound Designer',
+    stack: 'SFX / Synth / Adaptive Audio',
+    desc: 'Produce immersive cyberpunk soundscapes and punchy combat audio.',
+    icon: Volume2
+  },
+  {
+    title: 'Beta Tester & QA',
+    stack: 'Bug Hunting / Security',
+    desc: 'Playtest early builds, report glitches, and verify game balance.',
+    icon: Bug
+  }
+];
+
+// --- 1. FULL-SCREEN CYBERPUNK CANVAS (3D GRID FLOOR + MATRIX RAIN + PARTICLES + SPOTLIGHT) ---
+function CyberpunkCanvas() {
+  const canvasRef = useRef(null);
+  const mouseRef = useRef({ x: -1000, y: -1000 });
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    let animId;
+    let width = (canvas.width = window.innerWidth);
+    let height = (canvas.height = window.innerHeight);
+
+    const handleResize = () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    };
+    const handleMouseMove = (e) => {
+      mouseRef.current = { x: e.clientX, y: e.clientY };
+    };
+    window.addEventListener('resize', handleResize);
+    window.addEventListener('mousemove', handleMouseMove);
+
+    // Falling hex/matrix code rain columns
+    const hexChars = '0123456789ABCDEF<>#/*';
+    const fontSize = 13;
+    const cols = Math.floor(width / 32);
+    const drops = Array.from({ length: cols }, () => Math.random() * height);
+
+    // Floating neon particles
+    const particles = Array.from({ length: 48 }, () => ({
+      x: Math.random() * width,
+      y: Math.random() * height,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      r: Math.random() * 2 + 0.7,
+      color: Math.random() > 0.5 ? '#ff003c' : '#00f0ff'
+    }));
+
+    let gridOffset = 0;
+
+    const draw = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      // Mouse-reactive radial neon spotlight
+      if (mouseRef.current.x > 0) {
+        const grad = ctx.createRadialGradient(
+          mouseRef.current.x,
+          mouseRef.current.y,
+          10,
+          mouseRef.current.x,
+          mouseRef.current.y,
+          340
+        );
+        grad.addColorStop(0, 'rgba(0, 240, 255, 0.11)');
+        grad.addColorStop(0.5, 'rgba(255, 0, 60, 0.05)');
+        grad.addColorStop(1, 'transparent');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+      }
+
+      // Subtle falling hex code rain
+      ctx.font = `${fontSize}px monospace`;
+      for (let i = 0; i < drops.length; i++) {
+        const char = hexChars[Math.floor(Math.random() * hexChars.length)];
+        const x = i * 32 + 8;
+        const y = drops[i];
+        ctx.fillStyle = i % 3 === 0 ? 'rgba(255, 0, 60, 0.13)' : 'rgba(0, 240, 255, 0.11)';
+        ctx.fillText(char, x, y);
+        drops[i] += 0.9 + (i % 4) * 0.35;
+        if (drops[i] > height + 20) drops[i] = -20;
+      }
+
+      // 3D Perspective Moving Neon Grid Floor (bottom 38% of screen)
+      const horizonY = height * 0.64;
+      gridOffset = (gridOffset + 1.2) % 44;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, horizonY, width, height - horizonY);
+      ctx.clip();
+
+      // Horizontal perspective lines
+      for (let z = 0; z < 16; z++) {
+        const progress = (z * 44 + gridOffset) / (16 * 44);
+        const y = horizonY + Math.pow(progress, 2.2) * (height - horizonY);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(width, y);
+        ctx.strokeStyle = `rgba(0, 240, 255, ${progress * 0.22})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // Vertical converging perspective lines
+      const vanishX = width / 2;
+      for (let i = -14; i <= 14; i++) {
+        ctx.beginPath();
+        ctx.moveTo(vanishX + i * 26, horizonY);
+        ctx.lineTo(vanishX + i * 190, height);
+        ctx.strokeStyle =
+          Math.abs(i) % 3 === 0 ? 'rgba(255, 0, 60, 0.16)' : 'rgba(0, 240, 255, 0.1)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Horizon laser glow line
+      const hGrad = ctx.createLinearGradient(0, horizonY, width, horizonY);
+      hGrad.addColorStop(0, 'transparent');
+      hGrad.addColorStop(0.5, 'rgba(255, 0, 60, 0.4)');
+      hGrad.addColorStop(1, 'transparent');
+      ctx.fillStyle = hGrad;
+      ctx.fillRect(0, horizonY - 1, width, 2);
+
+      // Floating glowing particles & connections
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = p.color;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        for (let j = i + 1; j < particles.length; j++) {
+          const p2 = particles[j];
+          const dx = p.x - p2.x;
+          const dy = p.y - p2.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 115) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.strokeStyle =
+              p.color === '#ff003c'
+                ? `rgba(255,0,60,${(1 - dist / 115) * 0.16})`
+                : `rgba(0,240,255,${(1 - dist / 115) * 0.16})`;
+            ctx.lineWidth = 0.7;
+            ctx.stroke();
+          }
+        }
+      }
+
+      animId = requestAnimationFrame(draw);
+    };
+
+    draw();
+    return () => {
+      cancelAnimationFrame(animId);
+      window.removeEventListener('resize', handleResize);
+      window.removeEventListener('mousemove', handleMouseMove);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="fixed inset-0 pointer-events-none z-0 opacity-85" />;
+}
+
+// --- 2. 3D TILT & MAGNETIC GLOW CARD ---
+function CyberTiltCard({ children, className = '', accent = 'cyan', onClick }) {
+  const cardRef = useRef(null);
+  const [style, setStyle] = useState({});
+
+  const handleMouseMove = (e) => {
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
+    const rotateX = ((y - centerY) / centerY) * -6;
+    const rotateY = ((x - centerX) / centerX) * 6;
+    setStyle({
+      transform: `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02,1.02,1.02)`,
+      transition: 'transform 0.08s ease-out'
+    });
+  };
+
+  const handleMouseLeave = () => {
+    setStyle({
+      transform: 'perspective(800px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)',
+      transition: 'transform 0.4s ease-out'
+    });
+  };
+
+  const tickColor = accent === 'red' ? 'border-[#ff003c]' : 'border-[#00f0ff]';
+
+  return (
+    <div
+      ref={cardRef}
+      onClick={onClick}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      style={style}
+      className={`relative group ${className}`}
+    >
+      {/* Animated Corner HUD Ticks */}
+      <span className={`pointer-events-none absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 ${tickColor} opacity-50 group-hover:opacity-100 group-hover:w-5 group-hover:h-5 transition-all rounded-tl-sm`} />
+      <span className={`pointer-events-none absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 ${tickColor} opacity-50 group-hover:opacity-100 group-hover:w-5 group-hover:h-5 transition-all rounded-tr-sm`} />
+      <span className={`pointer-events-none absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 ${tickColor} opacity-50 group-hover:opacity-100 group-hover:w-5 group-hover:h-5 transition-all rounded-bl-sm`} />
+      <span className={`pointer-events-none absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 ${tickColor} opacity-50 group-hover:opacity-100 group-hover:w-5 group-hover:h-5 transition-all rounded-br-sm`} />
+      {children}
+    </div>
+  );
+}
+
+// --- 3. SCROLL REVEAL WRAPPER ---
+function CyberReveal({ children, delay = 0, className = '' }) {
+  const ref = useRef(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.1 }
+    );
+    if (ref.current) observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      style={{ transitionDelay: `${delay}ms` }}
+      className={`transition-all duration-700 ease-out transform ${
+        visible ? 'opacity-100 translate-y-0 scale-100' : 'opacity-0 translate-y-8 scale-[0.98]'
+      } ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+// --- 4. LIVE TERMINAL TYPING EFFECT ---
+function CyberTyper({ lines }) {
+  const [lineIdx, setLineIdx] = useState(0);
+  const [text, setText] = useState('');
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const current = lines[lineIdx % lines.length];
+    const timeout = setTimeout(
+      () => {
+        if (!deleting) {
+          setText(current.slice(0, text.length + 1));
+          if (text.length + 1 === current.length) {
+            setTimeout(() => setDeleting(true), 1300);
+          }
+        } else {
+          setText(current.slice(0, text.length - 1));
+          if (text.length === 0) {
+            setDeleting(false);
+            setLineIdx((prev) => (prev + 1) % lines.length);
+          }
+        }
+      },
+      deleting ? 22 : 42
+    );
+    return () => clearTimeout(timeout);
+  }, [text, deleting, lineIdx, lines]);
+
+  return (
+    <div className="inline-flex items-center gap-2 font-mono text-xs sm:text-sm text-[#00f0ff] bg-[#00f0ff]/10 border border-[#00f0ff]/30 px-4 py-1.5 rounded-lg">
+      <span className="text-[#ff003c] font-bold">&gt;_</span>
+      <span>{text}</span>
+      <span className="w-2 h-4 bg-[#00f0ff] animate-pulse" />
+    </div>
+  );
+}
+
+export default function App() {
+  const [lang, setLang] = useState('en');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  // Boot-up Preloader State (~1.2s)
+  const [booting, setBooting] = useState(true);
+  const [bootProgress, setBootProgress] = useState(0);
+
+  // Scroll Progress Laser Bar
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  // Live Telemetry Bar
+  const [telemetry, setTelemetry] = useState({ fps: 120, ping: 14, load: 42, nodes: 512 });
+
+  // SNon VBD playground state
+  const [activeSnippet, setActiveSnippet] = useState('movement');
+  const [isRunning, setIsRunning] = useState(false);
+  const [consoleLogs, setConsoleLogs] = useState([
+    '// Click "Run Simulation" to compile and test SNon VBD bytecode...'
+  ]);
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  // 2D / 3D toggle
+  const [devMode, setDevMode] = useState('2d');
+
+  // AI Tool Demo Modal
+  const [activeAiTool, setActiveAiTool] = useState(null);
+
+  // Contact copy state
+  const [copiedPhone, setCopiedPhone] = useState(false);
+
+  // Form state
+  const [formData, setFormData] = useState({
+    name: '',
+    contact: '',
+    role: 'Game Programmer',
+    experience: 'Intermediate',
+    message: ''
+  });
+  const [formSubmitted, setFormSubmitted] = useState(false);
+  const [formError, setFormError] = useState('');
+
+  const t = CONTENT[lang];
+
+  // Dynamically load futuristic fonts + Noto Sans Sinhala
+  useEffect(() => {
+    const link = document.createElement('link');
+    link.href =
+      'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;600;700&family=Orbitron:wght@600;700;800;900&family=Rajdhani:wght@500;600;700&display=swap';
+    link.rel = 'stylesheet';
+    document.head.appendChild(link);
+  }, []);
+
+  // Fast 1.2s Boot-up Sequence
+  useEffect(() => {
+    if (!booting) return;
+    const interval = setInterval(() => {
+      setBootProgress((p) => {
+        if (p >= 100) {
+          clearInterval(interval);
+          setTimeout(() => setBooting(false), 180);
+          return 100;
+        }
+        return p + 10;
+      });
+    }, 95);
+    return () => clearInterval(interval);
+  }, [booting]);
+
+  // Scroll Progress Bar Listener
+  useEffect(() => {
+    const onScroll = () => {
+      const total = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = total > 0 ? (window.scrollY / total) * 100 : 0;
+      setScrollProgress(pct);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Live Telemetry Flicker
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTelemetry({
+        fps: 117 + Math.floor(Math.random() * 6),
+        ping: 11 + Math.floor(Math.random() * 9),
+        load: 36 + Math.floor(Math.random() * 14),
+        nodes: 508 + Math.floor(Math.random() * 12)
+      });
+    }, 1100);
+    return () => clearInterval(timer);
+  }, []);
+
+  const handleRunSimulation = () => {
+    setIsRunning(true);
+    setConsoleLogs(['[INIT] Compiling SNon VBD script...']);
+    const logs = SNON_SNIPPETS[activeSnippet].logs;
+    logs.forEach((line, idx) => {
+      setTimeout(() => {
+        setConsoleLogs((prev) => [...prev, line]);
+        if (idx === logs.length - 1) setIsRunning(false);
+      }, (idx + 1) * 300);
+    });
+  };
+
+  const handleCopyCode = () => {
+    navigator.clipboard?.writeText(SNON_SNIPPETS[activeSnippet].code);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 1800);
+  };
+
+  const handleCopyPhone = () => {
+    navigator.clipboard?.writeText('0723344343');
+    setCopiedPhone(true);
+    setTimeout(() => setCopiedPhone(false), 2000);
+  };
+
+  const handleFormSubmit = (e) => {
+    e.preventDefault();
+    if (!formData.name.trim() || !formData.contact.trim()) {
+      setFormError(
+        lang === 'en'
+          ? 'Please enter your name and email/phone number.'
+          : 'කරුණාකර ඔබේ නම සහ දුරකථන අංකය හෝ ඊමේල් ඇතුළත් කරන්න.'
+      );
+      return;
+    }
+    setFormError('');
+    setFormSubmitted(true);
+  };
+
+  const whatsappApplicationUrl = `https://wa.me/94723344343?text=${encodeURIComponent(
+    `Hello LANKA GAME STUDIO! I want to join your development team.\n\nName: ${formData.name || 'New Applicant'}\nContact: ${formData.contact || '-'}\nRole: ${formData.role}\nExperience: ${formData.experience}\nMessage: ${formData.message || '-'}`
+  )}`;
+
+  const scrollToSection = (id) => {
+    setMobileMenuOpen(false);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <div
+      className="min-h-screen bg-[#050508] text-gray-100 relative overflow-x-hidden selection:bg-[#ff003c]/40 selection:text-white"
+      style={{
+        fontFamily:
+          lang === 'si' ? "'Noto Sans Sinhala', 'Inter', sans-serif" : "'Inter', sans-serif"
+      }}
+    >
+      {/* Inline Cyber Keyframes & Utility Styles */}
+      <style>{`
+        .font-gaming { font-family: 'Orbitron', 'Rajdhani', sans-serif; }
+        .font-tech { font-family: 'Rajdhani', 'Inter', sans-serif; }
+        .glow-red {
+          box-shadow: 0 0 26px rgba(255, 0, 60, 0.42), inset 0 0 12px rgba(255, 0, 60, 0.16);
+        }
+        .glow-cyan {
+          box-shadow: 0 0 26px rgba(0, 240, 255, 0.35), inset 0 0 12px rgba(0, 240, 255, 0.14);
+        }
+        .scanlines {
+          background: repeating-linear-gradient(
+            0deg,
+            rgba(0, 0, 0, 0.14) 0px,
+            rgba(0, 0, 0, 0.14) 1px,
+            transparent 1px,
+            transparent 3px
+          );
+        }
+        @keyframes glitchSkew {
+          0%, 100% { transform: skew(0deg); }
+          20% { transform: skew(-1deg); }
+          22% { transform: skew(1.5deg); }
+          24% { transform: skew(0deg); }
+        }
+        @keyframes glitchTop {
+          0%, 92%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); opacity: 0; }
+          93% { clip-path: inset(12% 0 62% 0); transform: translate(-4px, -1px); opacity: 0.9; }
+          96% { clip-path: inset(58% 0 18% 0); transform: translate(4px, 1px); opacity: 0.9; }
+        }
+        @keyframes glitchBot {
+          0%, 90%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); opacity: 0; }
+          91% { clip-path: inset(65% 0 8% 0); transform: translate(5px, 2px); opacity: 0.85; }
+          95% { clip-path: inset(25% 0 45% 0); transform: translate(-5px, -1px); opacity: 0.85; }
+        }
+        .cyber-glitch {
+          position: relative;
+          animation: glitchSkew 5s infinite;
+        }
+        .cyber-glitch::before,
+        .cyber-glitch::after {
+          content: attr(data-text);
+          position: absolute;
+          left: 0;
+          top: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+        }
+        .cyber-glitch::before {
+          color: #00f0ff;
+          animation: glitchTop 3.6s infinite linear;
+        }
+        .cyber-glitch::after {
+          color: #ff003c;
+          animation: glitchBot 2.9s infinite linear;
+        }
+        @keyframes radarPulse {
+          0% { transform: scale(0.95); opacity: 0.7; }
+          70% { transform: scale(1.22); opacity: 0; }
+          100% { transform: scale(1.22); opacity: 0; }
+        }
+        .radar-ring {
+          animation: radarPulse 2.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        @keyframes sweep {
+          0% { transform: translateX(-100%); }
+          100% { transform: translateX(200%); }
+        }
+        .laser-sweep::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.25), transparent);
+          transform: translateX(-100%);
+          animation: sweep 3.8s infinite;
+        }
+      `}</style>
+
+      {/* --- 4. BOOT-UP PRELOADER CYBER SEQUENCE --- */}
+      {booting && (
+        <div className="fixed inset-0 z-[100] bg-[#050508] flex flex-col items-center justify-center p-6">
+          <div className="w-full max-w-md space-y-5 text-center">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-[#ff003c]/15 border border-[#ff003c] flex items-center justify-center glow-red relative">
+              <Gamepad2 className="w-8 h-8 text-[#ff003c]" />
+              <span className="absolute inset-0 rounded-2xl border border-[#ff003c] radar-ring" />
+            </div>
+            <div className="font-gaming font-black text-2xl tracking-widest text-white">
+              LANKA GAME STUDIO
+            </div>
+            <div className="font-mono text-xs text-[#00f0ff] tracking-widest uppercase">
+              {bootProgress < 90
+                ? 'INITIALIZING SNon VBD ENGINE...'
+                : 'ETHICALEXPLOIT SHIELD: ACCESS GRANTED'}
+            </div>
+            <div className="w-full h-2 bg-white/10 rounded-full overflow-hidden border border-white/10">
+              <div
+                className="h-full bg-gradient-to-r from-[#ff003c] to-[#00f0ff] transition-all duration-100"
+                style={{ width: `${bootProgress}%` }}
+              />
+            </div>
+            <button
+              onClick={() => setBooting(false)}
+              className="text-xs font-mono text-gray-400 hover:text-[#00f0ff] underline transition-colors"
+            >
+              Skip Boot Sequence
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* --- 1. BACKGROUND CYBER CANVAS --- */}
+      <CyberpunkCanvas />
+
+      {/* --- 2. GLOBAL CYBER HUD OVERLAY (CRT SCANLINES + VIEWPORT BRACKETS) --- */}
+      <div className="fixed inset-0 scanlines pointer-events-none z-40 opacity-35" />
+      <div className="fixed top-2 left-2 w-6 h-6 border-t-2 border-l-2 border-[#00f0ff]/60 pointer-events-none z-40 hidden sm:block" />
+      <div className="fixed top-2 right-2 w-6 h-6 border-t-2 border-r-2 border-[#ff003c]/60 pointer-events-none z-40 hidden sm:block" />
+      <div className="fixed bottom-2 left-2 w-6 h-6 border-b-2 border-l-2 border-[#ff003c]/60 pointer-events-none z-40 hidden sm:block" />
+      <div className="fixed bottom-2 right-2 w-6 h-6 border-b-2 border-r-2 border-[#00f0ff]/60 pointer-events-none z-40 hidden sm:block" />
+
+      {/* --- TOP LASER SCROLL PROGRESS BAR --- */}
+      <div className="fixed top-0 left-0 right-0 h-[3px] z-[60] bg-white/5">
+        <div
+          className="h-full bg-gradient-to-r from-[#ff003c] via-white to-[#00f0ff] shadow-[0_0_12px_#00f0ff]"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
+
+      {/* --- STICKY NAVBAR --- */}
+      <header className="sticky top-0 z-50 bg-[#050508]/85 backdrop-blur-xl border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 md:h-20">
+            {/* Brand */}
+            <button
+              onClick={() => scrollToSection('home')}
+              className="flex items-center gap-3 group text-left"
+            >
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#ff003c] to-[#880020] p-[1px] glow-red relative">
+                <div className="w-full h-full bg-[#07070c] rounded-xl flex items-center justify-center">
+                  <Gamepad2 className="w-5 h-5 text-[#ff003c] group-hover:scale-110 transition-transform" />
+                </div>
+              </div>
+              <div>
+                <div className="font-gaming font-extrabold text-sm sm:text-base tracking-wider bg-gradient-to-r from-white via-gray-100 to-[#00f0ff] bg-clip-text text-transparent leading-none">
+                  {t.brand}
+                </div>
+                <div className="text-[10px] sm:text-xs font-tech tracking-widest text-[#ff003c] font-semibold mt-0.5 uppercase">
+                  {t.poweredBy}
+                </div>
+              </div>
+            </button>
+
+            {/* Desktop Nav */}
+            <nav className="hidden lg:flex items-center gap-6">
+              {[
+                ['home', t.nav.home],
+                ['snon', t.nav.snon],
+                ['dev', t.nav.dev],
+                ['ai', t.nav.ai],
+                ['features', t.nav.features],
+                ['join', t.nav.join],
+                ['contact', t.nav.contact]
+              ].map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => scrollToSection(id)}
+                  className="text-sm font-medium text-gray-300 hover:text-[#00f0ff] transition-colors relative group"
+                >
+                  {label}
+                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-[#ff003c] to-[#00f0ff] group-hover:w-full transition-all duration-300" />
+                </button>
+              ))}
+            </nav>
+
+            {/* Right Controls */}
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => setLang(lang === 'en' ? 'si' : 'en')}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-[#00f0ff]/50 text-xs sm:text-sm font-semibold text-white transition-all glow-cyan"
+              >
+                <Globe className="w-4 h-4 text-[#00f0ff]" />
+                <span>{lang === 'en' ? 'සිංහල' : 'EN'}</span>
+              </button>
+
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="lg:hidden p-2 rounded-lg bg-white/5 border border-white/10 text-gray-200 hover:text-white"
+              >
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile Drawer */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden bg-[#080810]/95 backdrop-blur-2xl border-b border-white/10 px-4 py-4 space-y-2">
+            {[
+              ['home', t.nav.home],
+              ['snon', t.nav.snon],
+              ['dev', t.nav.dev],
+              ['ai', t.nav.ai],
+              ['features', t.nav.features],
+              ['join', t.nav.join],
+              ['contact', t.nav.contact]
+            ].map(([id, label]) => (
+              <button
+                key={id}
+                onClick={() => scrollToSection(id)}
+                className="block w-full text-left px-4 py-2.5 rounded-lg text-gray-200 hover:bg-white/5 hover:text-[#00f0ff] font-medium transition-colors"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {/* --- 8. LIVE ANIMATED TELEMETRY BAR --- */}
+      <div className="relative z-20 bg-[#080812]/90 border-b border-white/10 py-1.5 px-4 overflow-x-auto">
+        <div className="max-w-7xl mx-auto flex items-center justify-center sm:justify-between gap-6 text-[11px] font-mono text-gray-400 whitespace-nowrap">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="text-emerald-400 font-bold">ENGINE ONLINE</span>
+          </div>
+          <div className="flex items-center gap-5">
+            <span className="flex items-center gap-1.5">
+              <Activity className="w-3.5 h-3.5 text-[#00f0ff]" />
+              FPS: <strong className="text-white">{telemetry.fps}</strong>
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Radio className="w-3.5 h-3.5 text-[#ff003c]" />
+              PING: <strong className="text-white">{telemetry.ping}ms</strong>
+            </span>
+            <span className="hidden sm:flex items-center gap-1.5">
+              <Cpu className="w-3.5 h-3.5 text-[#00f0ff]" />
+              LOAD: <strong className="text-white">{telemetry.load}%</strong>
+            </span>
+            <span className="hidden md:flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-[#ff003c]" />
+              NODES: <strong className="text-white">{telemetry.nodes}</strong>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <main className="relative z-10">
+        {/* --- 1. HERO SECTION --- */}
+        <section id="home" className="pt-14 pb-20 sm:pt-24 sm:pb-28 px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto text-center">
+            {/* Cyber Badge */}
+            <div className="relative overflow-hidden inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gradient-to-r from-[#ff003c]/20 to-[#00f0ff]/20 border border-[#ff003c]/50 text-xs sm:text-sm font-tech tracking-widest uppercase text-white mb-6 laser-sweep">
+              <Sparkles className="w-4 h-4 text-[#00f0ff]" />
+              <span>{t.hero.badge}</span>
+            </div>
+
+            {/* Glitch Headline */}
+            <h1 className="font-gaming font-black text-4xl sm:text-6xl lg:text-7xl tracking-tight leading-[1.08] max-w-5xl mx-auto">
+              <span
+                className="cyber-glitch text-white block"
+                data-text={t.hero.titleLine1}
+              >
+                {t.hero.titleLine1}
+              </span>
+              <span className="bg-gradient-to-r from-[#ff003c] via-white to-[#00f0ff] bg-clip-text text-transparent block mt-2">
+                {t.hero.titleLine2}
+              </span>
+            </h1>
+
+            {/* Terminal Typing Effect */}
+            <div className="mt-6">
+              <CyberTyper lines={t.hero.typingLines} />
+            </div>
+
+            {/* Subtitle */}
+            <p className="mt-6 max-w-2xl mx-auto text-base sm:text-lg text-gray-300 leading-relaxed">
+              {t.hero.subtitle}
+            </p>
+
+            {/* Glowing CTA Buttons */}
+            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+              <button
+                onClick={() => scrollToSection('snon')}
+                className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-[#ff003c] to-[#c4002e] hover:from-[#ff1f53] hover:to-[#ff003c] text-white font-tech font-bold text-lg tracking-wide flex items-center justify-center gap-2 transition-all transform hover:-translate-y-0.5 glow-red relative overflow-hidden laser-sweep"
+              >
+                <Code2 className="w-5 h-5" />
+                {t.hero.ctaPrimary}
+              </button>
+
+              <button
+                onClick={() => scrollToSection('join')}
+                className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-[#00f0ff]/70 text-[#00f0ff] font-tech font-bold text-lg tracking-wide flex items-center justify-center gap-2 transition-all transform hover:-translate-y-0.5 glow-cyan"
+              >
+                <Users className="w-5 h-5" />
+                {t.hero.ctaSecondary}
+              </button>
+
+              <a
+                href="https://wa.me/94723344343"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 font-tech font-bold text-lg tracking-wide flex items-center justify-center gap-2 transition-all"
+              >
+                <MessageCircle className="w-5 h-5" />
+                {t.hero.ctaWhatsapp}
+              </a>
+            </div>
+
+            {/* Live Stats Row */}
+            <div className="mt-16 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 max-w-5xl mx-auto">
+              {t.stats.map((stat, i) => (
+                <CyberReveal key={i} delay={i * 90}>
+                  <CyberTiltCard
+                    accent={i % 2 === 0 ? 'red' : 'cyan'}
+                    className="p-5 rounded-2xl bg-[#0a0a12]/85 backdrop-blur-md border border-white/10"
+                  >
+                    <div className="font-gaming font-extrabold text-2xl sm:text-3xl bg-gradient-to-r from-white to-[#00f0ff] bg-clip-text text-transparent">
+                      {stat.value}
+                    </div>
+                    <div className="text-xs sm:text-sm text-gray-400 mt-1 font-medium">
+                      {stat.label}
+                    </div>
+                  </CyberTiltCard>
+                </CyberReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* --- 2. SNon VBD PROGRAMMING LANGUAGE SECTION --- */}
+        <section id="snon" className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+          <div className="max-w-7xl mx-auto">
+            <CyberReveal className="text-center max-w-3xl mx-auto mb-14">
+              <span className="text-xs font-tech font-bold tracking-[0.25em] text-[#00f0ff] uppercase">
+                {t.snon.badge}
+              </span>
+              <h2
+                className="font-gaming font-bold text-3xl sm:text-5xl text-white mt-2 cyber-glitch inline-block"
+                data-text={t.snon.title}
+              >
+                {t.snon.title}
+              </h2>
+              <p className="text-gray-400 mt-4 text-sm sm:text-base">{t.snon.subtitle}</p>
+            </CyberReveal>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+              {t.snon.features.map((feat, idx) => (
+                <CyberReveal key={idx} delay={idx * 80}>
+                  <CyberTiltCard
+                    accent={idx % 2 === 0 ? 'red' : 'cyan'}
+                    className="h-full p-6 rounded-2xl bg-[#0a0a12]/90 border border-white/10"
+                  >
+                    <div className="w-10 h-10 rounded-lg bg-[#ff003c]/15 border border-[#ff003c]/30 flex items-center justify-center text-[#ff003c] mb-4">
+                      <Zap className="w-5 h-5" />
+                    </div>
+                    <h3 className="font-tech font-bold text-xl text-white mb-2">{feat.title}</h3>
+                    <p className="text-sm text-gray-400 leading-relaxed">{feat.desc}</p>
+                  </CyberTiltCard>
+                </CyberReveal>
+              ))}
+            </div>
+
+            {/* Interactive SNon VBD Playground */}
+            <CyberReveal>
+              <div className="rounded-3xl bg-[#080810] border border-[#00f0ff]/35 overflow-hidden shadow-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-4 bg-white/[0.03] border-b border-white/10">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {Object.entries(SNON_SNIPPETS).map(([key, item]) => (
+                      <button
+                        key={key}
+                        onClick={() => {
+                          setActiveSnippet(key);
+                          setConsoleLogs([
+                            `// Loaded ${item.label}. Click "Run Simulation" to test.`
+                          ]);
+                        }}
+                        className={`px-4 py-1.5 rounded-lg text-xs sm:text-sm font-tech font-bold tracking-wide transition-all ${
+                          activeSnippet === key
+                            ? 'bg-[#00f0ff] text-black shadow-[0_0_16px_rgba(0,240,255,0.5)]'
+                            : 'bg-white/5 text-gray-300 hover:bg-white/10'
+                        }`}
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleCopyCode}
+                      className="px-3.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium flex items-center gap-1.5 text-gray-200 transition-colors"
+                    >
+                      {copiedCode ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-400" />
+                          {t.snon.copiedBtn}
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          {t.snon.copyBtn}
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      onClick={handleRunSimulation}
+                      disabled={isRunning}
+                      className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-[#ff003c] to-[#c4002e] hover:from-[#ff1f53] hover:to-[#ff003c] disabled:opacity-60 text-white text-xs sm:text-sm font-tech font-bold flex items-center gap-1.5 transition-all glow-red"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                      {isRunning ? t.snon.runningBtn : t.snon.runBtn}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-white/10">
+                  <div className="lg:col-span-3 p-5 sm:p-6 overflow-x-auto bg-[#06060a]">
+                    <pre className="text-xs sm:text-sm font-mono text-[#a6f3ff] leading-relaxed whitespace-pre">
+                      {SNON_SNIPPETS[activeSnippet].code}
+                    </pre>
+                  </div>
+                  <div className="lg:col-span-2 p-5 sm:p-6 bg-[#040407] flex flex-col">
+                    <div className="flex items-center gap-2 text-xs font-tech tracking-widest text-[#ff003c] uppercase mb-3">
+                      <Terminal className="w-4 h-4" />
+                      {t.snon.consoleTitle}
+                    </div>
+                    <div className="flex-1 font-mono text-xs space-y-1.5 text-emerald-400/95 min-h-[160px]">
+                      {consoleLogs.map((line, i) => (
+                        <div key={i} className="leading-snug">
+                          {line}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CyberReveal>
+          </div>
+        </section>
+
+        {/* --- 3. 2D & 3D GAME DEVELOPMENT SECTION --- */}
+        <section id="dev" className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+          <div className="max-w-7xl mx-auto">
+            <CyberReveal className="text-center max-w-3xl mx-auto mb-10">
+              <span className="text-xs font-tech font-bold tracking-[0.25em] text-[#ff003c] uppercase">
+                {t.dev.badge}
+              </span>
+              <h2
+                className="font-gaming font-bold text-3xl sm:text-5xl text-white mt-2 cyber-glitch inline-block"
+                data-text={t.dev.title}
+              >
+                {t.dev.title}
+              </h2>
+              <p className="text-gray-400 mt-4 text-sm sm:text-base">{t.dev.subtitle}</p>
+            </CyberReveal>
+
+            <div className="flex justify-center mb-12">
+              <div className="inline-flex p-1.5 rounded-2xl bg-[#0a0a12] border border-white/10">
+                <button
+                  onClick={() => setDevMode('2d')}
+                  className={`px-6 py-2.5 rounded-xl font-tech font-bold text-sm sm:text-base flex items-center gap-2 transition-all ${
+                    devMode === '2d'
+                      ? 'bg-gradient-to-r from-[#ff003c] to-[#c4002e] text-white glow-red'
+                      : 'text-gray-400 hover:text-white'
+                  }`}
+                >
+                  <Layers className="w-4 h-4" />
+                  {t.dev.tab2d}
+                </button>
+                <button
+                  onClick={() => setDevMode('3d')}
+                  className={`px-6 py-2.5 rounded-xl font-tech font-bold text-sm sm:text-base flex items-center gap-2 transition-all ${
+                    devMode === '3d'
+                      ? 'bg-gradient-to-r from-[#00f0ff] to-[#0099cc] text-black font-extrabold glow-cyan'
+                      : 'text-gray-400 hover:text-white'
+                  }`}
+                >
+                  <Box className="w-4 h-4" />
+                  {t.dev.tab3d}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {DEV_DATA[devMode].map((item, idx) => (
+                <CyberReveal key={`${devMode}-${idx}`} delay={idx * 70}>
+                  <CyberTiltCard
+                    accent={devMode === '2d' ? 'red' : 'cyan'}
+                    className={`h-full p-6 rounded-2xl bg-[#0a0a12]/90 border ${
+                      devMode === '2d' ? 'border-[#ff003c]/25' : 'border-[#00f0ff]/25'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block text-[10px] font-gaming tracking-widest px-2.5 py-1 rounded-md mb-4 ${
+                        devMode === '2d'
+                          ? 'bg-[#ff003c]/15 text-[#ff003c]'
+                          : 'bg-[#00f0ff]/15 text-[#00f0ff]'
+                      }`}
+                    >
+                      {item.tag}
+                    </span>
+                    <h3 className="font-tech font-bold text-xl text-white mb-2">{item.title}</h3>
+                    <p className="text-sm text-gray-400 leading-relaxed">{item.desc}</p>
+                  </CyberTiltCard>
+                </CyberReveal>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* --- 4. AI-POWERED DEVELOPMENT TOOLS --- */}
+        <section id="ai" className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+          <div className="max-w-7xl mx-auto">
+            <CyberReveal className="text-center max-w-3xl mx-auto mb-14">
+              <span className="text-xs font-tech font-bold tracking-[0.25em] text-[#00f0ff] uppercase">
+                {t.ai.badge}
+              </span>
+              <h2
+                className="font-gaming font-bold text-3xl sm:text-5xl text-white mt-2 cyber-glitch inline-block"
+                data-text={t.ai.title}
+              >
+                {t.ai.title}
+              </h2>
+              <p className="text-gray-400 mt-4 text-sm sm:text-base">{t.ai.subtitle}</p>
+            </CyberReveal>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              {AI_TOOLS.map((tool, i) => {
+                const Icon = tool.icon;
+                const isCyan = tool.accent === 'cyan';
+                return (
+                  <CyberReveal key={tool.id} delay={i * 90}>
+                    <CyberTiltCard
+                      accent={isCyan ? 'cyan' : 'red'}
+                      className={`h-full p-7 rounded-3xl bg-[#0a0a12]/90 border flex flex-col justify-between ${
+                        isCyan ? 'border-[#00f0ff]/25' : 'border-[#ff003c]/25'
+                      }`}
+                    >
+                      <div>
+                        <div
+                          className={`w-12 h-12 rounded-xl flex items-center justify-center mb-5 ${
+                            isCyan
+                              ? 'bg-[#00f0ff]/15 text-[#00f0ff]'
+                              : 'bg-[#ff003c]/15 text-[#ff003c]'
+                          }`}
+                        >
+                          <Icon className="w-6 h-6" />
+                        </div>
+                        <h3 className="font-gaming font-bold text-xl text-white mb-2">
+                          {tool.title}
+                        </h3>
+                        <p className="text-sm text-gray-400 leading-relaxed mb-6">{tool.desc}</p>
+                      </div>
+
+                      <button
+                        onClick={() => setActiveAiTool(tool)}
+                        className={`self-start px-5 py-2.5 rounded-xl text-sm font-tech font-bold flex items-center gap-2 transition-all ${
+                          isCyan
+                            ? 'bg-[#00f0ff]/15 hover:bg-[#00f0ff] text-[#00f0ff] hover:text-black'
+                            : 'bg-[#ff003c]/15 hover:bg-[#ff003c] text-[#ff003c] hover:text-white'
+                        }`}
+                      >
+                        <Sparkles className="w-4 h-4" />
+                        {t.ai.tryBtn}
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </CyberTiltCard>
+                  </CyberReveal>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* --- 5. GAME DEVELOPMENT FEATURES --- */}
+        <section id="features" className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+          <div className="max-w-7xl mx-auto">
+            <CyberReveal className="text-center max-w-3xl mx-auto mb-14">
+              <span className="text-xs font-tech font-bold tracking-[0.25em] text-[#ff003c] uppercase">
+                {t.features.badge}
+              </span>
+              <h2
+                className="font-gaming font-bold text-3xl sm:text-5xl text-white mt-2 cyber-glitch inline-block"
+                data-text={t.features.title}
+              >
+                {t.features.title}
+              </h2>
+              <p className="text-gray-400 mt-4 text-sm sm:text-base">{t.features.subtitle}</p>
+            </CyberReveal>
+
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {STUDIO_FEATURES.map((feat, idx) => {
+                const Icon = feat.icon;
+                return (
+                  <CyberReveal key={idx} delay={idx * 70}>
+                    <CyberTiltCard
+                      accent={idx % 2 === 0 ? 'cyan' : 'red'}
+                      className="p-6 rounded-2xl bg-[#0a0a12]/85 border border-white/10 flex gap-4 h-full"
+                    >
+                      <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#ff003c]/20 to-[#00f0ff]/20 border border-white/10 flex items-center justify-center shrink-0 text-[#00f0ff]">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <h3 className="font-tech font-bold text-lg text-white mb-1">{feat.title}</h3>
+                        <p className="text-sm text-gray-400 leading-relaxed">{feat.desc}</p>
+                      </div>
+                    </CyberTiltCard>
+                  </CyberReveal>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* --- 6. JOIN OUR DEVELOPMENT TEAM --- */}
+        <section id="join" className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/5">
+          <div className="max-w-7xl mx-auto">
+            <CyberReveal className="text-center max-w-3xl mx-auto mb-14">
+              <span className="text-xs font-tech font-bold tracking-[0.25em] text-[#00f0ff] uppercase">
+                {t.join.badge}
+              </span>
+              <h2
+                className="font-gaming font-bold text-3xl sm:text-5xl text-white mt-2 cyber-glitch inline-block"
+                data-text={t.join.title}
+              >
+                {t.join.title}
+              </h2>
+              <p className="text-gray-400 mt-4 text-sm sm:text-base">{t.join.subtitle}</p>
+            </CyberReveal>
+
+            <div className="grid lg:grid-cols-12 gap-8 items-start">
+              <div className="lg:col-span-5 space-y-4">
+                {TEAM_ROLES.map((role, idx) => {
+                  const Icon = role.icon;
+                  return (
+                    <div
+                      key={idx}
+                      onClick={() => setFormData((prev) => ({ ...prev, role: role.title }))}
+                      className={`p-4 rounded-2xl border cursor-pointer transition-all flex items-center gap-4 ${
+                        formData.role === role.title
+                          ? 'bg-[#ff003c]/10 border-[#ff003c] glow-red'
+                          : 'bg-[#0a0a12]/80 border-white/10 hover:border-white/30'
+                      }`}
+                    >
+                      <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center text-[#00f0ff] shrink-0">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="font-tech font-bold text-lg text-white">{role.title}</h4>
+                          <span className="text-[10px] font-mono text-[#00f0ff] bg-[#00f0ff]/10 px-2 py-0.5 rounded">
+                            {role.stack}
+                          </span>
+                        </div>
+                        <p className="text-xs text-gray-400 mt-0.5">{role.desc}</p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="lg:col-span-7 p-6 sm:p-8 rounded-3xl bg-[#0a0a12]/95 border border-white/10 shadow-2xl">
+                <h3 className="font-gaming font-bold text-2xl text-white mb-6">
+                  {t.join.formTitle}
+                </h3>
+
+                {formSubmitted ? (
+                  <div className="p-6 rounded-2xl bg-emerald-500/10 border border-emerald-400/40 text-center space-y-4">
+                    <div className="w-14 h-14 mx-auto rounded-full bg-emerald-500/20 flex items-center justify-center text-emerald-400">
+                      <Check className="w-7 h-7" />
+                    </div>
+                    <h4 className="font-gaming text-xl text-white">{t.join.successTitle}</h4>
+                    <p className="text-sm text-gray-300 max-w-md mx-auto">{t.join.successMsg}</p>
+                    <div className="flex flex-wrap justify-center gap-3 pt-2">
+                      <a
+                        href={whatsappApplicationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-tech font-bold flex items-center gap-2 transition-colors"
+                      >
+                        <MessageCircle className="w-5 h-5" />
+                        {t.join.whatsappSendBtn}
+                      </a>
+                      <button
+                        onClick={() => setFormSubmitted(false)}
+                        className="px-5 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-gray-200 text-sm font-medium"
+                      >
+                        Submit Another
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleFormSubmit} className="space-y-4">
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-tech tracking-wider text-gray-300 uppercase mb-1.5">
+                          {t.join.nameLabel} *
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.name}
+                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          placeholder={t.join.namePlaceholder}
+                          className="w-full px-4 py-3 rounded-xl bg-[#050508] border border-white/15 focus:border-[#00f0ff] focus:outline-none text-white text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-tech tracking-wider text-gray-300 uppercase mb-1.5">
+                          {t.join.contactLabel} *
+                        </label>
+                        <input
+                          type="text"
+                          value={formData.contact}
+                          onChange={(e) => setFormData({ ...formData, contact: e.target.value })}
+                          placeholder={t.join.contactPlaceholder}
+                          className="w-full px-4 py-3 rounded-xl bg-[#050508] border border-white/15 focus:border-[#00f0ff] focus:outline-none text-white text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-tech tracking-wider text-gray-300 uppercase mb-1.5">
+                          {t.join.roleLabel}
+                        </label>
+                        <select
+                          value={formData.role}
+                          onChange={(e) => setFormData({ ...formData, role: e.target.value })}
+                          className="w-full px-4 py-3 rounded-xl bg-[#050508] border border-white/15 focus:border-[#00f0ff] focus:outline-none text-white text-sm"
+                        >
+                          {TEAM_ROLES.map((r) => (
+                            <option key={r.title} value={r.title}>
+                              {r.title}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block text-xs font-tech tracking-wider text-gray-300 uppercase mb-1.5">
+                          {t.join.expLabel}
+                        </label>
+                        <select
+                          value={formData.experience}
+                          onChange={(e) =>
+                            setFormData({ ...formData, experience: e.target.value })
+                          }
+                          className="w-full px-4 py-3 rounded-xl bg-[#050508] border border-white/15 focus:border-[#00f0ff] focus:outline-none text-white text-sm"
+                        >
+                          <option value="Beginner">Beginner / Student</option>
+                          <option value="Intermediate">Intermediate (1-3 yrs)</option>
+                          <option value="Senior">Senior / Pro (3+ yrs)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-tech tracking-wider text-gray-300 uppercase mb-1.5">
+                        {t.join.msgLabel}
+                      </label>
+                      <textarea
+                        rows={4}
+                        value={formData.message}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                        placeholder={t.join.msgPlaceholder}
+                        className="w-full px-4 py-3 rounded-xl bg-[#050508] border border-white/15 focus:border-[#00f0ff] focus:outline-none text-white text-sm resize-none"
+                      />
+                    </div>
+
+                    {formError && <p className="text-xs text-[#ff003c] font-medium">{formError}</p>}
+
+                    <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                      <button
+                        type="submit"
+                        className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-[#ff003c] to-[#c4002e] hover:from-[#ff1f53] hover:to-[#ff003c] text-white font-tech font-bold text-base tracking-wide flex items-center justify-center gap-2 transition-all glow-red"
+                      >
+                        <ArrowRight className="w-5 h-5" />
+                        {t.join.submitBtn}
+                      </button>
+
+                      <a
+                        href={whatsappApplicationUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="px-6 py-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-300 font-tech font-bold text-base flex items-center justify-center gap-2 transition-all"
+                      >
+                        <MessageCircle className="w-5 h-5" />
+                        {t.join.whatsappSendBtn}
+                      </a>
+                    </div>
+                  </form>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* --- 7. CONTACT & FOOTER --- */}
+        <section id="contact" className="py-20 px-4 sm:px-6 lg:px-8 border-t border-white/10">
+          <div className="max-w-5xl mx-auto">
+            <CyberReveal>
+              <div className="p-8 sm:p-12 rounded-3xl bg-gradient-to-br from-[#14040a] via-[#090912] to-[#041219] border border-white/15 text-center relative overflow-hidden">
+                <h2 className="font-gaming font-bold text-3xl sm:text-4xl text-white">
+                  {t.contact.title}
+                </h2>
+                <p className="text-gray-300 mt-3 max-w-xl mx-auto text-sm sm:text-base">
+                  {t.contact.subtitle}
+                </p>
+
+                <div className="mt-8 inline-flex flex-wrap items-center justify-center gap-3 px-6 py-3 rounded-2xl bg-black/60 border border-white/15">
+                  <Phone className="w-5 h-5 text-[#00f0ff]" />
+                  <span className="font-gaming font-bold text-xl sm:text-2xl tracking-widest text-white">
+                    0723344343
+                  </span>
+                  <button
+                    onClick={handleCopyPhone}
+                    className="px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium text-gray-200 flex items-center gap-1.5 transition-colors"
+                  >
+                    {copiedPhone ? (
+                      <>
+                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        {t.contact.copiedNum}
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" />
+                        {t.contact.copyNum}
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="mt-7">
+                  <a
+                    href="https://wa.me/94723344343"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-black font-tech font-extrabold text-lg tracking-wide shadow-[0_0_28px_rgba(16,185,129,0.4)] transition-all transform hover:-translate-y-0.5"
+                  >
+                    <MessageCircle className="w-6 h-6" />
+                    {t.contact.whatsappBtn}
+                    <ExternalLink className="w-4 h-4" />
+                  </a>
+                </div>
+              </div>
+            </CyberReveal>
+          </div>
+        </section>
+      </main>
+
+      {/* Footer */}
+      <footer className="relative z-10 border-t border-white/10 py-8 px-4 text-center bg-[#040407]">
+        <div className="font-gaming font-bold text-sm tracking-widest text-white">
+          LANKA GAME STUDIO
+        </div>
+        <div className="text-xs font-tech tracking-widest text-[#ff003c] uppercase mt-1">
+          Powered by EthicalExploit
+        </div>
+        <p className="text-xs text-gray-500 mt-3">
+          © 2027 LANKA GAME STUDIO. All rights reserved. | Contact: 0723344343
+        </p>
+      </footer>
+
+      {/* --- FLOATING WHATSAPP QUICK BUTTON WITH RADAR RING --- */}
+      <a
+        href="https://wa.me/94723344343"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat on WhatsApp"
+        className="fixed bottom-5 right-5 z-50 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-black flex items-center justify-center shadow-[0_0_28px_rgba(16,185,129,0.6)] transition-transform hover:scale-110"
+      >
+        <span className="absolute inset-0 rounded-full border-2 border-emerald-400 radar-ring pointer-events-none" />
+        <MessageCircle className="w-7 h-7" />
+      </a>
+
+      {/* --- AI TOOL DEMO MODAL --- */}
+      {activeAiTool && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setActiveAiTool(null)}
+        >
+          <div
+            className="w-full max-w-xl rounded-3xl bg-[#0a0a12] border border-[#00f0ff]/45 p-6 sm:p-8 shadow-2xl relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setActiveAiTool(null)}
+              className="absolute top-4 right-4 p-2 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div className="text-xs font-tech tracking-widest text-[#00f0ff] uppercase mb-1">
+              {t.ai.modalTitle}
+            </div>
+            <h3 className="font-gaming font-bold text-2xl text-white mb-5">
+              {activeAiTool.title}
+            </h3>
+
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+                <div className="text-[11px] font-mono text-gray-400 uppercase mb-1">
+                  Sample Prompt:
+                </div>
+                <p className="text-sm text-white">{activeAiTool.samplePrompt}</p>
+              </div>
+              <div className="p-4 rounded-xl bg-[#050508] border border-emerald-500/30">
+                <div className="text-[11px] font-mono text-emerald-400 uppercase mb-1">
+                  AI Engine Output:
+                </div>
+                <pre className="text-xs sm:text-sm font-mono text-emerald-300 whitespace-pre-wrap leading-relaxed">
+                  {activeAiTool.sampleOutput}
+                </pre>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setActiveAiTool(null)}
+              className="mt-6 w-full py-3 rounded-xl bg-gradient-to-r from-[#ff003c] to-[#c4002e] text-white font-tech font-bold tracking-wide"
+            >
+              Close Preview
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
